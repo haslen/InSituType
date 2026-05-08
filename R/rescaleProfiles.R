@@ -1,4 +1,3 @@
-
 #' Update reference profiles
 #'
 #' Update reference profiles using pre-specified anchor cells, or if no anchors
@@ -432,7 +431,7 @@ estimatePlatformEffects <-
     query_DF <- split(query_DF, query_DF$Gene)
     
     # fastglm estimation with method = 3L to allow non-positive definite matrices 
-    percentCores <- 0.25
+    # do NOT use parallelization
     PlatformEstimator_fastGLM <- function(df){
       if(identical(tolower(assay_type), "rna")){
         GLM_Fit<- fastglm::fastglm(x = model.matrix(~Reference : Cell_SF -1, data = df), 
@@ -451,8 +450,7 @@ estimatePlatformEffects <-
                         Beta=GLM_Fit$coefficients["Reference:Cell_SF"],
                         beta_SE=summary(GLM_Fit)$coefficients["Reference:Cell_SF","Std. Error"]))
     }
-    PlatformEff <- parallel::mclapply(query_DF, PlatformEstimator_fastGLM, 
-                                      mc.cores = numCores(percentCores =percentCores))
+    PlatformEff <- lapply(query_DF, PlatformEstimator_fastGLM)
     
     # give warnings for estimation error
     warning_genes <- (sapply(PlatformEff, class) != "data.frame")
